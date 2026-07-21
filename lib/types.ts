@@ -39,3 +39,17 @@ export const PRIORITIES: PriorityMeta[] = [
 export const PRIORITY_META: Record<Priority, PriorityMeta> = Object.fromEntries(
   PRIORITIES.map((meta) => [meta.value, meta])
 ) as Record<Priority, PriorityMeta>;
+
+export type TodoFilter = "all" | "active" | "completed";
+
+export interface FilterMeta {
+  value: TodoFilter;
+  label: string;
+}
+
+// 필터 목록(전체 → 진행중 → 완료 순). 필터 바 UI가 이 목록을 순회해 렌더링한다.
+export const FILTERS: FilterMeta[] = [
+  { value: "all", label: "전체" },
+  { value: "active", label: "진행중" },
+  { value: "completed", label: "완료" },
+];
