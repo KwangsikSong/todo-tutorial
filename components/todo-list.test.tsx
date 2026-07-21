@@ -109,3 +109,117 @@ describe("TodoList 검증 체크리스트", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
   });
 });
+
+// Todo 5개(완료1/완료2/미완료1/미완료2/미완료3)를 추가하고 "완료1","완료2"를 완료 처리하는 헬퍼.
+// 최신 항목이 목록 맨 위에 추가되므로 체크박스는 뒤쪽 두 개(checkboxes[3], checkboxes[4])가 "완료1","완료2"에 해당한다.
+async function seedFiveTodos(user: ReturnType<typeof userEvent.setup>) {
+  await addTodo(user, "완료1");
+  await addTodo(user, "완료2");
+  await addTodo(user, "미완료1");
+  await addTodo(user, "미완료2");
+  await addTodo(user, "미완료3");
+
+  const checkboxes = screen.getAllByRole("checkbox");
+  await user.click(checkboxes[3]);
+  await user.click(checkboxes[4]);
+}
+
+describe("Todo 필터링", () => {
+  it("1. '전체' 필터 선택 → Todo 5개(완료 2, 미완료 3)가 모두 표시된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+
+    await seedFiveTodos(user);
+
+    await user.click(screen.getByRole("radio", { name: "전체" }));
+
+    expect(screen.getAllByRole("listitem")).toHaveLength(5);
+  });
+
+  it("2. '진행중' 필터 선택 → 미완료 3개만 표시된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+
+    await seedFiveTodos(user);
+
+    await user.click(screen.getByRole("radio", { name: "진행중" }));
+
+    const items = screen.getAllByRole("listitem");
+    expect(items).toHaveLength(3);
+    items.forEach((item) => {
+      expect(item.querySelector('[role="checkbox"]')).toHaveAttribute(
+        "aria-checked",
+        "false"
+      );
+    });
+  });
+
+  it("3. '완료' 필터 선택 → 완료 2개만 표시된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+
+    await seedFiveTodos(user);
+
+    await user.click(screen.getByRole("radio", { name: "완료" }));
+
+    const items = screen.getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    items.forEach((item) => {
+      expect(item.querySelector('[role="checkbox"]')).toHaveAttribute(
+        "aria-checked",
+        "true"
+      );
+    });
+  });
+
+  it("4. Todo가 0개일 때 '진행중' 필터 선택 → 빈 목록 메시지가 표시된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+
+    await screen.findByText(/아직 할 일이 없습니다/);
+
+    await user.click(screen.getByRole("radio", { name: "진행중" }));
+
+    expect(screen.getByText(/아직 할 일이 없습니다/)).toBeInTheDocument();
+    expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+  });
+
+  it("5. '완료' 필터 선택 중 완료 항목을 미완료로 변경 → 목록에서 사라진다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+
+    await addTodo(user, "장보기");
+    await screen.findByText("장보기");
+
+    const checkbox = screen.getByRole("checkbox");
+    await user.click(checkbox);
+    expect(checkbox).toBeChecked();
+
+    await user.click(screen.getByRole("radio", { name: "완료" }));
+    expect(screen.getByText("장보기")).toBeInTheDocument();
+
+    await user.click(checkbox);
+
+    expect(screen.queryByText("장보기")).not.toBeInTheDocument();
+  });
+
+  it("6. 현재 선택된 필터 버튼에 active 스타일(aria-checked)이 적용된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+
+    const all = screen.getByRole("radio", { name: "전체" });
+    const active = screen.getByRole("radio", { name: "진행중" });
+    const completed = screen.getByRole("radio", { name: "완료" });
+
+    // 기본 필터는 '전체'
+    expect(all).toHaveAttribute("aria-checked", "true");
+    expect(active).toHaveAttribute("aria-checked", "false");
+    expect(completed).toHaveAttribute("aria-checked", "false");
+
+    await user.click(completed);
+
+    expect(all).toHaveAttribute("aria-checked", "false");
+    expect(active).toHaveAttribute("aria-checked", "false");
+    expect(completed).toHaveAttribute("aria-checked", "true");
+  });
+});
