@@ -7,6 +7,8 @@ export interface Todo {
   priority: Priority;
   /** ISO 날짜 문자열(YYYY-MM-DD). 마감일 미지정 시 없음. */
   dueDate?: string;
+  /** 생성 시각(epoch ms). 생성일순 정렬 기준. */
+  createdAt: number;
 }
 
 // "YYYY-MM-DD"를 그대로 파싱해 표시한다(Date 변환 시 타임존에 따라 날짜가 밀릴 수 있어 피함).
@@ -55,4 +57,14 @@ export const TODO_FILTERS: { value: TodoFilter; label: string }[] = [
   { value: "all", label: "전체" },
   { value: "active", label: "진행중" },
   { value: "completed", label: "완료" },
+];
+
+// 목록 정렬 옵션. 필터와 마찬가지로 화면 표시용 상태이며 저장하지 않는다.
+export type SortOption = "created" | "name";
+
+export const DEFAULT_SORT: SortOption = "created";
+
+export const SORT_OPTIONS: { value: SortOption; label: string }[] = [
+  { value: "created", label: "생성일순" },
+  { value: "name", label: "이름순" },
 ];

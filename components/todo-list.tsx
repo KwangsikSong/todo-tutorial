@@ -1,21 +1,33 @@
 "use client";
 
 import { useState } from "react";
-import type { TodoFilter as TodoFilterValue } from "@/lib/types";
+import {
+  DEFAULT_SORT,
+  type SortOption,
+  type TodoFilter as TodoFilterValue,
+} from "@/lib/types";
 import { useTodos } from "@/hooks/use-todos";
 import { TodoInput } from "@/components/todo-input";
 import { TodoFilter } from "@/components/todo-filter";
+import { TodoSort } from "@/components/todo-sort";
 import { TodoItem } from "@/components/todo-item";
 
 export function TodoList() {
   const { todos, loaded, addTodo, toggleTodo, deleteTodo, editTodo } =
     useTodos();
   const [filter, setFilter] = useState<TodoFilterValue>("all");
+  const [sort, setSort] = useState<SortOption>(DEFAULT_SORT);
 
-  const visibleTodos = todos.filter((todo) => {
+  const filteredTodos = todos.filter((todo) => {
     if (filter === "active") return !todo.completed;
     if (filter === "completed") return todo.completed;
     return true;
+  });
+
+  // 원본 배열은 그대로 두고 복사본을 정렬한다
+  const visibleTodos = [...filteredTodos].sort((a, b) => {
+    if (sort === "name") return a.text.localeCompare(b.text, "ko");
+    return b.createdAt - a.createdAt;
   });
 
   return (
@@ -23,6 +35,7 @@ export function TodoList() {
       <TodoInput onAdd={addTodo} />
 
       <TodoFilter value={filter} onChange={setFilter} />
+      <TodoSort value={sort} onChange={setSort} />
 
       {loaded && visibleTodos.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">

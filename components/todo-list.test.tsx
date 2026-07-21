@@ -205,6 +205,50 @@ describe("Todo 필터링", () => {
   });
 });
 
+describe("Todo 정렬", () => {
+  it("'이름순' 선택 → 가나다순으로 정렬된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+
+    for (const text of ["다라마", "가나다", "마바사", "나다라", "라마바"]) {
+      await addTodo(user, text);
+    }
+
+    await user.click(screen.getByRole("radio", { name: "이름순" }));
+
+    const items = screen.getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toEqual([
+      expect.stringContaining("가나다"),
+      expect.stringContaining("나다라"),
+      expect.stringContaining("다라마"),
+      expect.stringContaining("라마바"),
+      expect.stringContaining("마바사"),
+    ]);
+  });
+
+  it("'생성일순' 선택 → 최근에 추가한 항목이 위로 표시된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+
+    for (const text of ["할일1", "할일2", "할일3", "할일4", "할일5"]) {
+      await addTodo(user, text);
+    }
+
+    // 기본값이 아닌 다른 정렬(이름순)로 바꿨다가 다시 생성일순으로 되돌려 실제 재정렬을 검증
+    await user.click(screen.getByRole("radio", { name: "이름순" }));
+    await user.click(screen.getByRole("radio", { name: "생성일순" }));
+
+    const items = screen.getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toEqual([
+      expect.stringContaining("할일5"),
+      expect.stringContaining("할일4"),
+      expect.stringContaining("할일3"),
+      expect.stringContaining("할일2"),
+      expect.stringContaining("할일1"),
+    ]);
+  });
+});
+
 describe("Todo 마감일", () => {
   it("마감일 없이 추가 → 정상 추가되고 마감일이 표시되지 않는다", async () => {
     const user = userEvent.setup();

@@ -91,3 +91,29 @@ describe("useTodos 마감일", () => {
     });
   });
 });
+
+describe("useTodos 생성일", () => {
+  it("addTodo로 추가하면 createdAt이 설정된다", () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => {
+      result.current.addTodo("장보기");
+    });
+
+    expect(result.current.todos[0].createdAt).toBeGreaterThan(0);
+  });
+
+  it("createdAt이 없는 기존 저장 데이터는 0으로 보정해 로드한다", async () => {
+    localStorage.setItem(
+      "todos",
+      JSON.stringify([
+        { id: "1", text: "구버전 할 일", completed: false, priority: "medium" },
+      ])
+    );
+
+    const { result } = renderHook(() => useTodos());
+
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    expect(result.current.todos[0].createdAt).toBe(0);
+  });
+});
