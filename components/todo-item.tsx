@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { XIcon } from "@phosphor-icons/react";
-import type { Todo } from "@/lib/types";
+import type { Priority, Todo } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,18 @@ interface TodoItemProps {
   onDelete: (id: string) => void;
   onEdit: (id: string, text: string) => void;
 }
+
+const PRIORITY_LABELS: Record<Priority, string> = {
+  high: "높음",
+  medium: "보통",
+  low: "낮음",
+};
+
+const PRIORITY_STYLES: Record<Priority, string> = {
+  high: "bg-destructive/10 text-destructive",
+  medium: "bg-primary/10 text-primary",
+  low: "bg-muted text-muted-foreground",
+};
 
 export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
   const [editing, setEditing] = useState(false);
@@ -81,6 +93,15 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
           {todo.text}
         </span>
       )}
+
+      <span
+        className={cn(
+          "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium",
+          PRIORITY_STYLES[todo.priority]
+        )}
+      >
+        {PRIORITY_LABELS[todo.priority]}
+      </span>
 
       <Button
         type="button"
