@@ -60,11 +60,12 @@ export const TODO_FILTERS: { value: TodoFilter; label: string }[] = [
 ];
 
 // 목록 정렬 옵션. 필터와 마찬가지로 화면 표시용 상태이며 저장하지 않는다.
-export type SortOption = "created" | "name";
+export type SortOption = "created" | "name" | "dueDate";
 
 export const DEFAULT_SORT: SortOption = "created";
 
 export const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: "created", label: "생성일순" },
   { value: "name", label: "이름순" },
+  { value: "dueDate", label: "마감일순" },
 ];

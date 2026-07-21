@@ -27,6 +27,18 @@ async function seedFiveTodos(user: ReturnType<typeof userEvent.setup>) {
   await user.click(checkboxes[1]);
 }
 
+// 마감일 입력 필드를 채운 뒤 추가하는 헬퍼
+async function addTodoWithDueDate(
+  user: ReturnType<typeof userEvent.setup>,
+  text: string,
+  dueDate: string
+) {
+  fireEvent.change(screen.getByLabelText("마감일"), {
+    target: { value: dueDate },
+  });
+  await addTodo(user, text);
+}
+
 describe("TodoList 검증 체크리스트", () => {
   it('1. 입력 필드에 "장보기" 입력 후 Enter → 목록에 추가됨', async () => {
     const user = userEvent.setup();
@@ -246,6 +258,49 @@ describe("Todo 정렬", () => {
       expect.stringContaining("할일2"),
       expect.stringContaining("할일1"),
     ]);
+  });
+});
+
+describe("Todo 마감일순 정렬", () => {
+  it("'마감일순' 선택 → 마감일이 가까운 항목부터 표시된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+
+    await addTodoWithDueDate(user, "항목B", "2026-08-01");
+    await addTodoWithDueDate(user, "항목A", "2026-07-25");
+    await addTodoWithDueDate(user, "항목C", "2026-09-10");
+
+    await user.click(screen.getByRole("radio", { name: "마감일순" }));
+
+    const items = screen.getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toEqual([
+      expect.stringContaining("항목A"),
+      expect.stringContaining("항목B"),
+      expect.stringContaining("항목C"),
+    ]);
+  });
+
+  it("마감일 없는 항목은 '마감일순' 목록의 맨 뒤에 표시된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+
+    await addTodo(user, "마감일없음1");
+    await addTodo(user, "마감일없음2");
+    await addTodoWithDueDate(user, "항목B", "2026-08-01");
+    await addTodoWithDueDate(user, "항목A", "2026-07-25");
+    await addTodoWithDueDate(user, "항목C", "2026-09-10");
+
+    await user.click(screen.getByRole("radio", { name: "마감일순" }));
+
+    const items = screen.getAllByRole("listitem");
+    expect(items).toHaveLength(5);
+    expect(items.slice(0, 3).map((item) => item.textContent)).toEqual([
+      expect.stringContaining("항목A"),
+      expect.stringContaining("항목B"),
+      expect.stringContaining("항목C"),
+    ]);
+    expect(items[3].textContent).toMatch(/마감일없음/);
+    expect(items[4].textContent).toMatch(/마감일없음/);
   });
 });
 

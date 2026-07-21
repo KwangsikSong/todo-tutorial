@@ -27,6 +27,13 @@ export function TodoList() {
   // 원본 배열은 그대로 두고 복사본을 정렬한다
   const visibleTodos = [...filteredTodos].sort((a, b) => {
     if (sort === "name") return a.text.localeCompare(b.text, "ko");
+    if (sort === "dueDate") {
+      // 마감일 없는 항목은 항상 뒤로 보낸다
+      if (!a.dueDate && !b.dueDate) return 0;
+      if (!a.dueDate) return 1;
+      if (!b.dueDate) return -1;
+      return a.dueDate.localeCompare(b.dueDate);
+    }
     return b.createdAt - a.createdAt;
   });
 
