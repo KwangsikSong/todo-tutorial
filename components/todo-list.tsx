@@ -8,6 +8,7 @@ import {
 } from "@/lib/types";
 import { useTodos } from "@/hooks/use-todos";
 import { TodoInput } from "@/components/todo-input";
+import { TodoSearch } from "@/components/todo-search";
 import { TodoFilter } from "@/components/todo-filter";
 import { TodoSort } from "@/components/todo-sort";
 import { TodoItem } from "@/components/todo-item";
@@ -15,10 +16,13 @@ import { TodoItem } from "@/components/todo-item";
 export function TodoList() {
   const { todos, loaded, addTodo, toggleTodo, deleteTodo, editTodo } =
     useTodos();
+  const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<TodoFilterValue>("all");
   const [sort, setSort] = useState<SortOption>(DEFAULT_SORT);
 
   const filteredTodos = todos.filter((todo) => {
+    const keyword = search.trim().toLowerCase();
+    if (keyword && !todo.text.toLowerCase().includes(keyword)) return false;
     if (filter === "active") return !todo.completed;
     if (filter === "completed") return todo.completed;
     return true;
@@ -41,6 +45,7 @@ export function TodoList() {
     <div className="flex flex-col gap-4">
       <TodoInput onAdd={addTodo} />
 
+      <TodoSearch value={search} onChange={setSearch} />
       <TodoFilter value={filter} onChange={setFilter} />
       <TodoSort value={sort} onChange={setSort} />
 

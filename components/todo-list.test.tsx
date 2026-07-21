@@ -261,6 +261,41 @@ describe("Todo 정렬", () => {
   });
 });
 
+describe("Todo 검색", () => {
+  it("'회의' 검색 → '회의' 포함 항목만 표시된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+
+    await addTodo(user, "회의 준비");
+    await addTodo(user, "점심 약속");
+    await addTodo(user, "팀 회의록 정리");
+
+    await user.type(screen.getByRole("searchbox", { name: "검색" }), "회의");
+
+    const items = screen.getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(screen.getByText("회의 준비")).toBeInTheDocument();
+    expect(screen.getByText("팀 회의록 정리")).toBeInTheDocument();
+    expect(screen.queryByText("점심 약속")).not.toBeInTheDocument();
+  });
+
+  it("검색어를 지우면 전체 목록이 복원된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+
+    await addTodo(user, "회의 준비");
+    await addTodo(user, "점심 약속");
+
+    const search = screen.getByRole("searchbox", { name: "검색" });
+    await user.type(search, "회의");
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+
+    await user.clear(search);
+
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+});
+
 describe("Todo 마감일순 정렬", () => {
   it("'마감일순' 선택 → 마감일이 가까운 항목부터 표시된다", async () => {
     const user = userEvent.setup();
