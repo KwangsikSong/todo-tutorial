@@ -9,6 +9,8 @@ export interface Todo {
   dueDate?: string;
   /** 생성 시각(epoch ms). 생성일순 정렬 기준. */
   createdAt: number;
+  /** 업무·개인·쇼핑 중 하나. 미지정 허용. */
+  category?: Category;
 }
 
 // "YYYY-MM-DD"를 그대로 파싱해 표시한다(Date 변환 시 타임존에 따라 날짜가 밀릴 수 있어 피함).
@@ -58,6 +60,40 @@ export const TODO_FILTERS: { value: TodoFilter; label: string }[] = [
   { value: "active", label: "진행중" },
   { value: "completed", label: "완료" },
 ];
+
+export type Category = "work" | "personal" | "shopping";
+
+export interface CategoryMeta {
+  value: Category;
+  label: string;
+  /** 목록 뱃지에 적용할 Tailwind 색상 클래스 */
+  badgeClass: string;
+}
+
+// 카테고리 목록. 선택 UI와 뱃지, 필터가 공유한다.
+export const CATEGORIES: CategoryMeta[] = [
+  {
+    value: "work",
+    label: "업무",
+    badgeClass: "border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400",
+  },
+  {
+    value: "personal",
+    label: "개인",
+    badgeClass:
+      "border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400",
+  },
+  {
+    value: "shopping",
+    label: "쇼핑",
+    badgeClass:
+      "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+  },
+];
+
+export const CATEGORY_META: Record<Category, CategoryMeta> = Object.fromEntries(
+  CATEGORIES.map((meta) => [meta.value, meta])
+) as Record<Category, CategoryMeta>;
 
 // 목록 정렬 옵션. 필터와 마찬가지로 화면 표시용 상태이며 저장하지 않는다.
 export type SortOption = "created" | "name" | "dueDate";

@@ -296,6 +296,20 @@ describe("Todo 검색", () => {
   });
 });
 
+describe("Todo 카테고리 태그", () => {
+  it("'업무' 태그 지정 후 추가 → 목록에 태그가 표시된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+
+    await user.click(screen.getByRole("radio", { name: "업무" }));
+    await addTodo(user, "보고서 작성");
+
+    const item = await screen.findByRole("listitem");
+    expect(item).toHaveTextContent("보고서 작성");
+    expect(item).toHaveTextContent("업무");
+  });
+});
+
 describe("Todo 마감일순 정렬", () => {
   it("'마감일순' 선택 → 마감일이 가까운 항목부터 표시된다", async () => {
     const user = userEvent.setup();

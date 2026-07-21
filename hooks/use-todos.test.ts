@@ -117,3 +117,38 @@ describe("useTodos 생성일", () => {
     expect(result.current.todos[0].createdAt).toBe(0);
   });
 });
+
+describe("useTodos 카테고리", () => {
+  it("addTodo에 전달한 카테고리로 추가한다", () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => {
+      result.current.addTodo("장보기", "medium", undefined, "work");
+    });
+
+    expect(result.current.todos[0].category).toBe("work");
+  });
+
+  it("카테고리를 생략하면 category가 없다", () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => {
+      result.current.addTodo("청소");
+    });
+
+    expect(result.current.todos[0].category).toBeUndefined();
+  });
+
+  it("추가한 카테고리를 localStorage에 저장한다", async () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => {
+      result.current.addTodo("장보기", "medium", undefined, "shopping");
+    });
+
+    await waitFor(() => {
+      const stored = JSON.parse(localStorage.getItem("todos") ?? "[]");
+      expect(stored[0]?.category).toBe("shopping");
+    });
+  });
+});
