@@ -56,3 +56,38 @@ describe("useTodos 우선순위", () => {
     });
   });
 });
+
+describe("useTodos 마감일", () => {
+  it("addTodo에 전달한 마감일로 추가한다", () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => {
+      result.current.addTodo("회의", "medium", "2026-07-25");
+    });
+
+    expect(result.current.todos[0].dueDate).toBe("2026-07-25");
+  });
+
+  it("마감일을 생략하면 dueDate가 없다", () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => {
+      result.current.addTodo("청소");
+    });
+
+    expect(result.current.todos[0].dueDate).toBeUndefined();
+  });
+
+  it("추가한 마감일을 localStorage에 저장한다", async () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => {
+      result.current.addTodo("회의", "medium", "2026-07-25");
+    });
+
+    await waitFor(() => {
+      const stored = JSON.parse(localStorage.getItem("todos") ?? "[]");
+      expect(stored[0]?.dueDate).toBe("2026-07-25");
+    });
+  });
+});

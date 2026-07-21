@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { XIcon } from "@phosphor-icons/react";
-import { DEFAULT_PRIORITY, PRIORITY_META, type Todo } from "@/lib/types";
+import {
+  DEFAULT_PRIORITY,
+  PRIORITY_META,
+  formatDueDate,
+  type Todo,
+} from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -81,6 +86,12 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
           )}
         >
           {todo.text}
+        </span>
+      )}
+
+      {todo.dueDate && (
+        <span className="shrink-0 text-xs text-muted-foreground">
+          {formatDueDate(todo.dueDate)}
         </span>
       )}
 

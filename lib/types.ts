@@ -5,6 +5,14 @@ export interface Todo {
   text: string;
   completed: boolean;
   priority: Priority;
+  /** ISO 날짜 문자열(YYYY-MM-DD). 마감일 미지정 시 없음. */
+  dueDate?: string;
+}
+
+// "YYYY-MM-DD"를 그대로 파싱해 표시한다(Date 변환 시 타임존에 따라 날짜가 밀릴 수 있어 피함).
+export function formatDueDate(dueDate: string): string {
+  const [year, month, day] = dueDate.split("-").map(Number);
+  return `${year}년 ${month}월 ${day}일`;
 }
 
 export const DEFAULT_PRIORITY: Priority = "medium";

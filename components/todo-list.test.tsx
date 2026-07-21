@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TodoList } from "@/components/todo-list";
 
@@ -202,5 +202,31 @@ describe("Todo 필터링", () => {
 
     expect(screen.queryByText("할일5")).not.toBeInTheDocument();
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  });
+});
+
+describe("Todo 마감일", () => {
+  it("마감일 없이 추가 → 정상 추가되고 마감일이 표시되지 않는다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+
+    await addTodo(user, "청소");
+
+    const item = await screen.findByRole("listitem");
+    expect(item).toHaveTextContent("청소");
+    expect(item.textContent).not.toMatch(/\d+년 \d+월 \d+일/);
+  });
+
+  it("마감일을 지정해 추가 → 목록에 마감일이 표시된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+
+    fireEvent.change(screen.getByLabelText("마감일"), {
+      target: { value: "2026-07-25" },
+    });
+    await addTodo(user, "회의");
+
+    const item = await screen.findByRole("listitem");
+    expect(item).toHaveTextContent("2026년 7월 25일");
   });
 });
