@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TodoList } from "@/components/todo-list";
 
@@ -37,6 +37,28 @@ async function addTodoWithDueDate(
     target: { value: dueDate },
   });
   await addTodo(user, text);
+}
+
+// 카테고리 선택(TodoInput)과 카테고리 필터(TodoCategoryFilter)는 라벨("업무" 등)이
+// 겹치므로 라디오그룹으로 스코프해서 구분한다.
+function categoryInputRadio(name: string) {
+  return within(
+    screen.getByRole("radiogroup", { name: "카테고리" })
+  ).getByRole("radio", { name });
+}
+
+function categoryFilterRadio(name: string) {
+  return within(
+    screen.getByRole("radiogroup", { name: "카테고리 필터" })
+  ).getByRole("radio", { name });
+}
+
+// 상태 필터(전체/진행중/완료)의 "전체"는 카테고리 필터의 "전체"와 라벨이 겹쳐 스코프가 필요하다
+function statusFilterRadio(name: string) {
+  return within(screen.getByRole("radiogroup", { name: "필터" })).getByRole(
+    "radio",
+    { name }
+  );
 }
 
 describe("TodoList 검증 체크리스트", () => {
@@ -140,7 +162,7 @@ describe("Todo 필터링", () => {
     render(<TodoList />);
     await seedFiveTodos(user);
 
-    await user.click(screen.getByRole("radio", { name: "전체" }));
+    await user.click(statusFilterRadio("전체"));
 
     expect(screen.getAllByRole("listitem")).toHaveLength(5);
   });
@@ -301,12 +323,54 @@ describe("Todo 카테고리 태그", () => {
     const user = userEvent.setup();
     render(<TodoList />);
 
-    await user.click(screen.getByRole("radio", { name: "업무" }));
+    await user.click(categoryInputRadio("업무"));
     await addTodo(user, "보고서 작성");
 
     const item = await screen.findByRole("listitem");
     expect(item).toHaveTextContent("보고서 작성");
     expect(item).toHaveTextContent("업무");
+  });
+});
+
+describe("카테고리 필터", () => {
+  async function seedByCategory(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(categoryInputRadio("업무"));
+    await addTodo(user, "보고서 작성");
+
+    await user.click(categoryInputRadio("개인"));
+    await addTodo(user, "병원 예약");
+
+    await user.click(categoryInputRadio("쇼핑"));
+    await addTodo(user, "생필품 구매");
+
+    // 카테고리 미지정 항목
+    await user.click(categoryInputRadio("없음"));
+    await addTodo(user, "잡일");
+  }
+
+  it("'업무' 필터 선택 → 업무 태그 항목만 표시된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+    await seedByCategory(user);
+
+    await user.click(categoryFilterRadio("업무"));
+
+    const items = screen.getAllByRole("listitem");
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveTextContent("보고서 작성");
+  });
+
+  it("'전체' 선택 → 필터가 해제되고 전체 목록이 표시된다", async () => {
+    const user = userEvent.setup();
+    render(<TodoList />);
+    await seedByCategory(user);
+
+    await user.click(categoryFilterRadio("업무"));
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+
+    await user.click(categoryFilterRadio("전체"));
+
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
   });
 });
 

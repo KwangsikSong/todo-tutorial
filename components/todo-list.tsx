@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   DEFAULT_SORT,
+  type CategoryFilter,
   type SortOption,
   type TodoFilter as TodoFilterValue,
 } from "@/lib/types";
@@ -10,6 +11,7 @@ import { useTodos } from "@/hooks/use-todos";
 import { TodoInput } from "@/components/todo-input";
 import { TodoSearch } from "@/components/todo-search";
 import { TodoFilter } from "@/components/todo-filter";
+import { TodoCategoryFilter } from "@/components/todo-category-filter";
 import { TodoSort } from "@/components/todo-sort";
 import { TodoItem } from "@/components/todo-item";
 
@@ -18,11 +20,14 @@ export function TodoList() {
     useTodos();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<TodoFilterValue>("all");
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
   const [sort, setSort] = useState<SortOption>(DEFAULT_SORT);
 
   const filteredTodos = todos.filter((todo) => {
     const keyword = search.trim().toLowerCase();
     if (keyword && !todo.text.toLowerCase().includes(keyword)) return false;
+    if (categoryFilter !== "all" && todo.category !== categoryFilter)
+      return false;
     if (filter === "active") return !todo.completed;
     if (filter === "completed") return todo.completed;
     return true;
@@ -47,6 +52,10 @@ export function TodoList() {
 
       <TodoSearch value={search} onChange={setSearch} />
       <TodoFilter value={filter} onChange={setFilter} />
+      <TodoCategoryFilter
+        value={categoryFilter}
+        onChange={setCategoryFilter}
+      />
       <TodoSort value={sort} onChange={setSort} />
 
       {loaded && visibleTodos.length === 0 ? (

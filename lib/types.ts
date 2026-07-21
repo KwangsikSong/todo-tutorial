@@ -95,6 +95,14 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = Object.fromEntries(
   CATEGORIES.map((meta) => [meta.value, meta])
 ) as Record<Category, CategoryMeta>;
 
+// 카테고리별 목록 필터. 화면 표시용 상태이며 저장하지 않는다.
+export type CategoryFilter = "all" | Category;
+
+export const CATEGORY_FILTERS: { value: CategoryFilter; label: string }[] = [
+  { value: "all", label: "전체" },
+  ...CATEGORIES.map(({ value, label }) => ({ value, label })),
+];
+
 // 목록 정렬 옵션. 필터와 마찬가지로 화면 표시용 상태이며 저장하지 않는다.
 export type SortOption = "created" | "name" | "dueDate";
 
