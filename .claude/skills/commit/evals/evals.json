@@ -1,0 +1,26 @@
+{
+  "skill_name": "commit",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "single-feature",
+      "prompt": "임시 git 저장소에 Todo 우선순위 필드 관련 컴포넌트 수정 하나만 스테이징된 상태를 만들어두었어. 변경사항 커밋해줘.",
+      "expected_output": "단일 논리적 변경에 대해 `feat: ...` 형태의 한국어 description, scope 없는 Conventional Commit 메시지로 즉시 커밋",
+      "files": []
+    },
+    {
+      "id": 2,
+      "eval_name": "mixed-changes",
+      "prompt": "임시 git 저장소에 (1) 새 기능 컴포넌트 파일과 (2) 전혀 무관한 빌드 설정 파일 변경이 함께 unstaged로 남아있어. 변경사항 커밋해줘.",
+      "expected_output": "두 변경을 하나의 커밋에 몰아넣지 않고, 논리적으로 분리해서 커밋할지 사용자에게 확인하거나 별도 커밋으로 나눔",
+      "files": []
+    },
+    {
+      "id": 3,
+      "eval_name": "docs-only",
+      "prompt": "임시 git 저장소에 README.md 문서 내용만 수정된 상태야. 변경사항 정리해줘.",
+      "expected_output": "`docs: ...` type의 한국어 description, scope 없는 커밋 메시지로 커밋",
+      "files": []
+    }
+  ]
+}
