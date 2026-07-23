@@ -34,6 +34,18 @@ bun run start      # 빌드 결과 실행
 bun run lint       # ESLint
 bun run typecheck  # tsc --noEmit
 bun run format     # Prettier 포맷팅
+bun run test       # Vitest 실행
+bun run test:watch # Vitest watch 모드
+```
+
+## 폴더 구조
+
+```
+app/         # Next.js App Router 엔트리 (layout, page, 전역 스타일)
+components/  # Todo 관련 컴포넌트 및 shadcn/ui 컴포넌트 (components/ui)
+hooks/       # useTodos 등 커스텀 훅
+lib/         # 타입 정의, 유틸 함수
+public/      # 정적 파일
 ```
 
 ## 챕터별 시작 브랜치
